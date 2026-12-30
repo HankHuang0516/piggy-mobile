@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+ <meta charset="utf-8">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob:; object-src 'none'; frame-src 'none'; base-uri 'self'">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#fff8f5">
+ <meta name="mobile-web-app-capable" content="yes">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+ <meta name="apple-mobile-web-app-status-bar-style" content="default">
+ <meta name="apple-mobile-web-app-title" content="錢錢長大了">
+ <meta name="description" content="給孩子的家庭存錢筒。看見存款與利息一起長大，帳本與照片留在你的裝置。">
+ <title>錢錢長大了 · 家庭存錢筒</title>
+
+ <link rel="icon" href="icons/icon-192.png" type="image/png">
+ <link rel="apple-touch-icon" href="icons/icon-180.png">
+ <link rel="preload" href="assets/pink.webp" as="image">
+ <link rel="stylesheet" href="ui-v5.css">
+ <script src="native.js" defer></script>
+ <script src="engine-v5.js" defer></script>
+ <script src="backup-v5.js" defer></script>
+ <script src="db-v5.js" defer></script>
+ <script src="audio-v5.js" defer></script>
+ <script src="app-v5.js" defer></script>
+</head>
+<body>
+ <a class="skip-link" href="#page">跳到主要內容</a>
+ <div class="app-wrap" id="appWrap">
+  <header class="masthead">
+   <a class="brand" href="#home" aria-label="錢錢長大了首頁"><img src="icons/icon-192.png" alt="" width="46" height="46"><span><span class="overline">小小存款，也有大大未來</span><h1>錢錢長大了<span class="brand-dot"></span></h1></span></a>
+   <button id="settingsBtn" class="icon-btn" aria-label="家長設定" data-action="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 3-.7 2-2 .8-2.1-.3-2 3.5 1.4 1.7v2.4L2.2 15l2 3.5 2.1-.3 2 .8.7 2h4l.7-2 2-.8 2.1.3 2-3.5-1.4-1.6v-2.5l1.4-1.7-2-3.5-2.1.3-2-.8L13 3Z" transform="translate(1 0)"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </header>
+  <div id="updateNotice" class="update-notice" hidden><span>新版本已準備好，帳本會保留。</span><button id="applyUpdate" class="text-btn">更新 App</button></div>
+  <div id="globalNotice" class="notice warning" hidden role="status"></div>
+  <main id="page" tabindex="-1" aria-live="off"><section class="card loading-screen"><img src="assets/pink.webp" width="160" height="160" alt="粉紅存錢筒"><h2>正在打開你的存錢筒…</h2><p>讀取這台裝置上的帳本。</p><p class="small">若持續無法載入，請重新開啟 App；請勿刪除 App 或清除資料。</p></section></main>
+  <footer class="app-footer"><span id="connectionStatus">資料只存在本機</span><span>v5.3.0</span></footer>
+ </div>
+ <nav class="tabbar" id="tabbar" aria-label="主要功能"></nav>
+ <dialog id="modal" class="modal"><header class="modal-head"><h2 id="modalTitle"></h2><button class="icon-btn" id="closeModal" aria-label="關閉視窗"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div id="modalBody" class="modal-body"></div></dialog>
+ <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+ <noscript><p class="notice">請使用開啟 JavaScript 的瀏覽器，才能使用存錢筒和本機帳本。</p></noscript>
+</body>
+</html>

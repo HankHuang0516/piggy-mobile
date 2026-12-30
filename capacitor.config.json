@@ -1,0 +1,11 @@
+{
+  "appId": "com.hankhuang.piggygrowth",
+  "appName": "錢錢長大了",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "always"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

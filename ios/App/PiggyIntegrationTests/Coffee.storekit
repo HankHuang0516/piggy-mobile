@@ -1,0 +1,7 @@
+{
+ "identifier":"PiggyCoffeeLocalTests",
+ "nonRenewingSubscriptions":[],
+ "products":[{"displayPrice":"2.00","familyShareable":false,"internalID":"6824567077","localizations":[{"description":"Voluntary one-time support; no features unlocked.","displayName":"A coffee for the author","locale":"en_US"}],"productID":"com.hankhuang.piggygrowth.coffee","referenceName":"Piggy Growth Coffee","type":"Consumable"}],
+ "settings":{"_applicationInternalID":"6824565163","_developerTeamID":"KLBQRT47CT","_failTransactionsEnabled":false,"_locale":"en_US","_storefront":"USA","_storeKitErrors":[]},
+ "subscriptionGroups":[],"version":{"major":3,"minor":0}
+}
