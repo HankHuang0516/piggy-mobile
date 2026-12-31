@@ -172,11 +172,11 @@
  function confirmSimple(title,desc,fn){modal(title,`<p>${esc(desc)}</p><div class="modal-actions"><button class="btn" id="simpleCancel">取消</button><button class="btn danger" id="simpleConfirm">確認</button></div>`);on('simpleCancel',closeModal);on('simpleConfirm',async()=>{await fn();closeModal();toast('已完成。');});}
 
  function taskVisible(p,t){return !E.taskStatus(p,t).hidden;}
- function taskButtonText(st){return st.done?st.unit+'完成了':st.eligible?'我完成了':'尚未到期';}
+ function taskButtonText(st){return st.ended?'已結束':st.done?st.unit+'完成了':st.eligible?'我完成了':'尚未到期';}
  function renderTasks(p){
    const active=p.tasks.filter(t=>taskVisible(p,t));
    $('#page').innerHTML=`<div class="narrow-page">${heading('今天可以賺','每個任務都有自己的節奏。完成後，請爸媽確認獎勵。',`<button class="btn outline" id="manageTasks">管理任務</button>`)}${switcher()}
-    ${active.length?`<div class="tasks-list">${active.map(t=>{const st=E.taskStatus(p,t);return `<article class="task-item scheduled-task"><span class="tile-icon ${t.oneTime?'lilac':'gold'}">${icon(t.oneTime?'sparkle':'task')}</span><div class="task-copy"><b>${esc(t.name)}</b><small>完成可存入 <strong class="reward">${money(t.reward)}</strong></small><span class="task-cycle-tag">${icon('calendar')}${esc(st.label)}</span>${(!st.ready&&st.next)?`<small class="task-next">下次可完成：${fullDate(st.next)}</small>`:''}</div><button class="btn ${st.ready?'green':'outline'}" data-do-task="${esc(t.id)}" ${!st.ready?'disabled':''}>${taskButtonText(st)}</button></article>`;}).join('')}</div><div class="notice">任務不會自動發錢，也不會補發錯過的週期。一般任務每個週期最多領一次；不限次數任務每次完成仍需爸媽確認。一次性任務完成後會移除，收入仍留在日記。</div>`:empty('目前沒有待完成的任務','一次性任務完成後會自動收起。爸媽也可以新增其他任務。')}
+    ${active.length?`<div class="tasks-list">${active.map(t=>{const st=E.taskStatus(p,t);return `<article class="task-item scheduled-task"><span class="tile-icon ${t.oneTime?'lilac':'gold'}">${icon(t.oneTime?'sparkle':'task')}</span><div class="task-copy"><b>${esc(t.name)}</b><small>完成可存入 <strong class="reward">${money(t.reward)}</strong></small><span class="task-cycle-tag">${icon('calendar')}${esc(st.label)}</span>${st.ended?`<small class="task-next">已結束（結束日期：${fullDate(st.endDate)}）</small>`:st.endDate?`<small class="task-next">結束日期：${fullDate(st.endDate)}</small>`:''}${(!st.ready&&st.next)?`<small class="task-next">下次可完成：${fullDate(st.next)}</small>`:''}</div><button class="btn ${st.ready?'green':'outline'}" data-do-task="${esc(t.id)}" ${!st.ready?'disabled':''}>${taskButtonText(st)}</button></article>`;}).join('')}</div><div class="notice">任務不會自動發錢，也不會補發錯過的週期。一般任務每個週期最多領一次；不限次數任務每次完成仍需爸媽確認。一次性任務完成後會移除，收入仍留在日記。</div>`:empty('目前沒有待完成的任務','一次性任務完成後會自動收起。爸媽也可以新增其他任務。')}
     <button id="backHome" class="text-btn" style="margin-top:18px">${icon('left')}回到存錢筒</button></div>`;
    bindSwitcher();on('backHome',()=>navigate('home'));on('manageTasks',()=>{parentTab='tasks';navigate('parent');});
    $$('[data-do-task]').forEach(b=>b.onclick=()=>confirmTask(b.dataset.doTask));
@@ -297,7 +297,7 @@
  function renderTaskSettings(p){
    const active=p.tasks.filter(t=>taskVisible(p,t));
    $('#parentContent').innerHTML=`<section class="card settings-section"><div class="task-section-head"><span class="tile-icon lilac">${icon('calendar')}</span><div><h3>任務管理</h3><p class="description">為孩子設定剛剛好的節奏。</p></div></div>
-   <div class="tasks-list">${active.map(t=>{const st=E.taskStatus(p,t);return `<div class="status-row task-manage-row"><div class="task-copy"><b>${esc(t.name)}</b><small>${esc(st.label)} · ${money(t.reward)}</small>${!st.ready&&st.next?`<small>下次可完成：${fullDate(st.next)}</small>`:''}</div><div class="task-manage-actions"><button class="text-btn" data-task-edit="${esc(t.id)}">編輯</button><button class="text-btn danger" data-task-remove="${esc(t.id)}">移除</button></div></div>`;}).join('')||'<div class="task-empty"><span>✦</span><b>從一個小任務開始</b><p>可以每天、每週、每月，或只做這一次。</p></div>'}</div>
+   <div class="tasks-list">${active.map(t=>{const st=E.taskStatus(p,t);return `<div class="status-row task-manage-row"><div class="task-copy"><b>${esc(t.name)}</b><small>${esc(st.label)} · ${money(t.reward)}</small>${st.endDate?`<small>結束日期：${fullDate(st.endDate)}${st.ended?'（已結束，可編輯延長）':''}</small>`:''}${!st.ready&&st.next?`<small>下次可完成：${fullDate(st.next)}</small>`:''}</div><div class="task-manage-actions"><button class="text-btn" data-task-edit="${esc(t.id)}">編輯</button><button class="text-btn danger" data-task-remove="${esc(t.id)}">移除</button></div></div>`;}).join('')||'<div class="task-empty"><span>✦</span><b>從一個小任務開始</b><p>可以每天、每週、每月，或只做這一次。</p></div>'}</div>
    <button id="addTask" class="btn primary full" style="margin-top:18px">${icon('plus')}新增任務</button><p class="form-note">一次性任務完成後自動從這裡移除；已領到的獎勵仍保留在日記。若刪除該筆收入，自動移除的任務會恢復。</p></section>`;
    on('addTask',()=>taskDialog());$$('[data-task-edit]').forEach(b=>b.onclick=()=>taskDialog(b.dataset.taskEdit));
    $$('[data-task-remove]').forEach(b=>b.onclick=()=>confirmSimple('移除這個任務？','以前完成任務所得到的錢和帳目，仍然會保留。',()=>mutation(d=>{const t=d.piggies.find(x=>x.id===p.id).tasks.find(x=>x.id===b.dataset.taskRemove);t.archived=true;t.archiveReason='manual';})));
@@ -318,10 +318,11 @@
      <div id="taskWeekdaysFields"><div class="field-label">選擇可完成任務的日子</div><div class="weekday-control" role="group" aria-label="指定星期">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" name="taskWeekday" value="${d}" ${r.weekdays.includes(d)?'checked':''} aria-label="星期${'日一二三四五六'[d]}"><span>${'日一二三四五六'[d]}</span></label>`).join('')}</div></div>
     </div></fieldset>
     <label class="field"><span class="field-label" id="taskStartLabel">開始日期</span><input class="input" id="taskStartDate" type="date" value="${esc(r.startDate)}"><span class="field-help">不會自動發放獎勵；到期後仍需爸媽確認。</span></label>
+    <label class="field"><span class="field-label">結束日期</span><input class="input" id="taskEndDate" type="date" value="${esc(r.endDate||'')}"><span class="field-help">不填＝沒有結束日；結束日當天仍可完成，隔天起不能再領。</span><button type="button" class="text-btn" id="taskEndClear">清除結束日期</button></label>
     <div class="task-rule-preview" role="status" aria-live="polite"><span class="tile-icon green">${icon('calendar')}</span><div><b id="taskRuleTitle"></b><p id="taskRuleText"></p></div></div>
     ${t?'<p class="form-note">修改金額不會改掉舊收入。改成一次性且過去已完成過的任務，儲存後會移除；未開啟不限次數時，改週期仍會依本期既有收入檢查重複領取。</p>':''}
     <div class="modal-actions"><button id="cancelTaskEdit" class="btn">取消</button><button id="saveTask" class="btn primary">儲存任務</button></div>`,{guard:()=>!dirty||confirm('任務還沒儲存，確定放棄這次變更？')});
-   const getRule=()=>({type:document.querySelector('input[name="taskCycle"]:checked').value,mode:$('#taskCustomMode').value,days:Number($('#taskDays').value),weekdays:$$('input[name="taskWeekday"]:checked').map(x=>Number(x.value)),startDate:$('#taskStartDate').value});
+   const getRule=()=>({type:document.querySelector('input[name="taskCycle"]:checked').value,mode:$('#taskCustomMode').value,days:Number($('#taskDays').value),weekdays:$$('input[name="taskWeekday"]:checked').map(x=>Number(x.value)),startDate:$('#taskStartDate').value,endDate:$('#taskEndDate').value||null});
    function updateRule(){
      const rule=getRule(),once=$('#taskOneTime').checked;
      $('#taskUnlimited').disabled=once;if(once)$('#taskUnlimited').checked=false;
@@ -342,12 +343,13 @@
    $$('#modalBody input, #modalBody select').forEach(el=>{el.addEventListener('input',()=>{dirty=true;updateRule();});el.addEventListener('change',()=>{dirty=true;updateRule();});});
    on('taskDaysMinus',()=>{const el=$('#taskDays');el.value=Math.max(1,(Number(el.value)||1)-1);dirty=true;updateRule();});
    on('taskDaysPlus',()=>{const el=$('#taskDays');el.value=Math.min(365,(Number(el.value)||1)+1);dirty=true;updateRule();});
+   on('taskEndClear',()=>{const el=$('#taskEndDate');if(el.value){el.value='';dirty=true;updateRule();}});
    on('cancelTaskEdit',requestClose);
    on('saveTask',async()=>{
      const name=$('#taskName').value.trim(),reward=E.amount($('#taskReward').value),oneTime=$('#taskOneTime').checked,recurrence=getRule();
      if(!name)throw Error('請輸入任務名稱。');
      // One-off tasks keep a harmless daily rule; the disabled repeat controls do not apply.
-     const rule=oneTime?{type:'daily',startDate:recurrence.startDate}:recurrence;
+     const rule=oneTime?{type:'daily',startDate:recurrence.startDate,...(recurrence.endDate?{endDate:recurrence.endDate}:{})}:recurrence; if(!rule.endDate)delete rule.endDate;
      const entry={...t,id:t?.id||uid('task'),name,reward,oneTime,unlimited:!oneTime&&$('#taskUnlimited').checked,recurrence:rule};E.validateTask(entry);
      await mutation(d=>{const q=d.piggies.find(x=>x.id===p.id);if(t)q.tasks=q.tasks.map(x=>x.id===id?entry:x);else q.tasks.push(entry);});
      dirty=false;closeModal();toast('任務已儲存。');
