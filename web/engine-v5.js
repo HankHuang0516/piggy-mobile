@@ -113,6 +113,25 @@
       todayInterest,todayTaken,availableInterest:Math.max(0,Math.min(interest,todayInterest-todayTaken)),warnings,
       ledger:rows.sort((a,b)=>b.date.localeCompare(a.date)||b.order-a.order||(b.createdAt||0)-(a.createdAt||0))};
   }
+  // Read-only calendar-month estimate. Keep already configured future rates and
+  // settlement changes, but assume no future deposits, withdrawals or rewards.
+  function monthlyInterestForecast(p, asOf=localToday()) {
+    dayNumber(asOf);
+    const date=new Date(dayNumber(asOf)*DAY), y=date.getUTCFullYear(), m=date.getUTCMonth();
+    const monthStart=dateFromDay(Date.UTC(y,m,1)/DAY);
+    const monthEnd=dateFromDay(Date.UTC(y,m+1,0)/DAY);
+    const assumed={...p,events:(p.events||[]).filter(e=>e.date<=asOf)};
+    const before=replay(assumed,addDays(monthStart,-1));
+    const current=replay(assumed,asOf), projected=replay(assumed,monthEnd);
+    const warnings=[...current.warnings,...projected.warnings];
+    // lifetime keeps withdrawn interest; accrued includes income awaiting settlement.
+    // Subtract the carry-in so prior-month interest is not counted as this month's.
+    const generated=s=>s.lifetime+s.accrued;
+    return {asOf,monthStart,monthEnd,remainingDays:dayNumber(monthEnd)-dayNumber(asOf),
+      estimatedInterest:warnings.length?null:round(Math.max(0,generated(projected)-generated(before))),
+      earnedToDate:warnings.length?null:round(Math.max(0,generated(current)-generated(before))),
+      monthEndAccrued:warnings.length?null:round(projected.accrued),warnings};
+  }
   function validateSchedule(s) {
     if(!s||!['weekly','monthly','quarterly','yearly','custom'].includes(s.type))throw Error('結息週期不正確。');
     if(s.type==='weekly' && (!Number.isInteger(Number(s.weekday??s.weeklyDay??0))||Number(s.weekday??s.weeklyDay??0)<0||Number(s.weekday??s.weeklyDay??0)>6))throw Error('請選擇星期幾結息。');
@@ -190,6 +209,16 @@
     const next=w.next&&r.endDate&&w.next>r.endDate?null:w.next;
     return {...w,next,endDate:r.endDate,ended:Boolean(w.ended),done,hidden,ready:!hidden&&w.eligible&&!done,label:taskScheduleLabel(t)};
   }
+  function migrateWebTasks(p) {
+    // Website 5.2.2 stores "unlimited" as a recurrence type; the app keeps it as a
+    // separate switch. Daily + unlimited behaves the same: claimable from startDate,
+    // any number of times. One-off tasks stay one-off.
+    for(const t of p.tasks||[]){
+      if(t?.recurrence?.type!=='unlimited')continue;
+      t.recurrence={...t.recurrence,type:'daily'};
+      t.unlimited=t.oneTime!==true;
+    }
+  }
   function syncTaskArchives(p) {
     // Keep the task definition and ledger for backup/audit; hide completed one-offs.
     // Removing its income from the ledger brings an automatically-removed task back.
@@ -236,5 +265,5 @@
       case 'custom':return `每 ${s.days??s.customDays??30} 天結息`;
     }
   }
-  return {DAY,TYPES,localToday,dayNumber,dateFromDay,addDays,round,amount,scheduleOf,isSettlement,nextSettlement,lastSettlement,rateOn,replay,validateSchedule,validateState,scheduleLabel,taskRecurrence,validateTask,taskScheduleLabel,taskWindow,taskStatus,syncTaskArchives};
+  return {DAY,TYPES,localToday,dayNumber,dateFromDay,addDays,round,amount,scheduleOf,isSettlement,nextSettlement,lastSettlement,rateOn,replay,monthlyInterestForecast,validateSchedule,validateState,scheduleLabel,taskRecurrence,validateTask,migrateWebTasks,taskScheduleLabel,taskWindow,taskStatus,syncTaskArchives};
 });
