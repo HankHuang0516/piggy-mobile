@@ -69,6 +69,8 @@
 @media(max-width:360px){.sound-entry{padding:16px}.sound-intro h3{font-size:16px}.sound-preview-grid{gap:9px}.sound-preview{padding:14px 11px}.sound-preview small{font-size:10px}.sound-volume-panel{padding:15px}}
 @media(prefers-reduced-motion:reduce){.sound-preview{transition:none}}
 
+/* Calendar-month estimate; separate from the current unsettled amount. */
+.interest-forecast{margin-top:18px;padding:16px;border:1px solid #dfece1;border-radius:18px;background:#f4f9f4;min-width:0}.forecast-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;color:var(--green);font-size:13px}.forecast-heading>span{font-size:11px;color:var(--muted)}.monthly-forecast-value{font-size:27px;font-weight:750;line-height:1.35;color:var(--green);margin:7px 0 8px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.forecast-assumption,.forecast-note{font-size:11px;line-height:1.65;color:var(--muted);margin:0}.forecast-note{margin-top:5px}
 /* Native viewport safe area: keep the masthead below system status UI. */
 body{padding-top:env(safe-area-inset-top,0px)}
 
