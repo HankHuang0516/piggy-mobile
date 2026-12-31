@@ -190,6 +190,16 @@
     const next=w.next&&r.endDate&&w.next>r.endDate?null:w.next;
     return {...w,next,endDate:r.endDate,ended:Boolean(w.ended),done,hidden,ready:!hidden&&w.eligible&&!done,label:taskScheduleLabel(t)};
   }
+  function migrateWebTasks(p) {
+    // Website 5.2.2 stores "unlimited" as a recurrence type; the app keeps it as a
+    // separate switch. Daily + unlimited behaves the same: claimable from startDate,
+    // any number of times. One-off tasks stay one-off.
+    for(const t of p.tasks||[]){
+      if(t?.recurrence?.type!=='unlimited')continue;
+      t.recurrence={...t.recurrence,type:'daily'};
+      t.unlimited=t.oneTime!==true;
+    }
+  }
   function syncTaskArchives(p) {
     // Keep the task definition and ledger for backup/audit; hide completed one-offs.
     // Removing its income from the ledger brings an automatically-removed task back.
@@ -236,5 +246,5 @@
       case 'custom':return `每 ${s.days??s.customDays??30} 天結息`;
     }
   }
-  return {DAY,TYPES,localToday,dayNumber,dateFromDay,addDays,round,amount,scheduleOf,isSettlement,nextSettlement,lastSettlement,rateOn,replay,validateSchedule,validateState,scheduleLabel,taskRecurrence,validateTask,taskScheduleLabel,taskWindow,taskStatus,syncTaskArchives};
+  return {DAY,TYPES,localToday,dayNumber,dateFromDay,addDays,round,amount,scheduleOf,isSettlement,nextSettlement,lastSettlement,rateOn,replay,validateSchedule,validateState,scheduleLabel,taskRecurrence,validateTask,migrateWebTasks,taskScheduleLabel,taskWindow,taskStatus,syncTaskArchives};
 });
