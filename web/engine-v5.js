@@ -126,7 +126,7 @@
   function taskRecurrence(t, fallback=localToday()) {
     const r=t.recurrence||{};
     return {type:r.type||'daily',mode:r.mode||'interval',days:r.days??3,
-      weekdays:r.weekdays??[1,3,5],startDate:r.startDate||fallback};
+      weekdays:r.weekdays??[1,3,5],startDate:r.startDate||fallback,endDate:r.endDate||null};
   }
   function validateTask(t) {
     if(typeof t.id!=='string'||!t.id||typeof t.name!=='string'||!t.name.trim()||t.name.length>120||
@@ -137,6 +137,10 @@
       const r=taskRecurrence(t);
       if(!['daily','weekly','monthly','custom'].includes(r.type))throw Error('任務週期不正確。');
       dayNumber(r.startDate);
+      if(r.endDate!=null){
+        try{dayNumber(r.endDate);}catch{throw Error('結束日期格式不正確，請重新選擇日期。');}
+        if(r.endDate<r.startDate)throw Error('結束日期不能早於開始日期。');
+      }
       if(r.type==='custom'){
         if(!['interval','weekdays'].includes(r.mode))throw Error('客製化任務週期不正確。');
         if(r.mode==='interval'&&(!Number.isInteger(Number(r.days))||r.days<1||r.days>365))throw Error('請設定每 1～365 天一次。');
@@ -162,6 +166,7 @@
   function taskWindow(t, date=localToday(), fallback=date) {
     const r=taskRecurrence(t,fallback),day=dayNumber(date),anchor=dayNumber(r.startDate);
     const firstWeekday=(from)=>{for(let n=0;n<8;n++){const d=from+n;if(r.weekdays.includes(new Date(d*DAY).getUTCDay()))return dateFromDay(d);}return null;};
+    if(r.endDate&&day>dayNumber(r.endDate))return {eligible:false,ended:true,endDate:r.endDate,start:r.startDate,end:null,next:null,unit:'已結束',key:null};
     if(day<anchor)return {eligible:false,start:r.startDate,end:null,next:r.type==='custom'&&r.mode==='weekdays'&&!t.oneTime?firstWeekday(anchor):r.startDate,unit:'尚未開始',key:null};
     if(t.oneTime)return {eligible:true,start:r.startDate,end:null,next:null,unit:'一次性',key:'once'};
     if(r.type==='daily')return {eligible:true,start:date,end:date,next:addDays(date,1),unit:'今天',key:date};
@@ -181,7 +186,9 @@
     const w=taskWindow(t,date,p.createdAt),events=(p.events||[]).filter(e=>e.type==='task'&&e.taskId===t.id);
     const done=t.oneTime?events.length>0:t.unlimited===true?false:events.some(e=>e.date>=w.start&&e.date<=(w.end||date));
     const hidden=Boolean((t.archived&&t.archiveReason!=='completed')||(t.oneTime&&done));
-    return {...w,done,hidden,ready:!hidden&&w.eligible&&!done,label:taskScheduleLabel(t)};
+    const r=taskRecurrence(t,p.createdAt);
+    const next=w.next&&r.endDate&&w.next>r.endDate?null:w.next;
+    return {...w,next,endDate:r.endDate,ended:Boolean(w.ended),done,hidden,ready:!hidden&&w.eligible&&!done,label:taskScheduleLabel(t)};
   }
   function syncTaskArchives(p) {
     // Keep the task definition and ledger for backup/audit; hide completed one-offs.
