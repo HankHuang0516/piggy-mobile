@@ -1,4 +1,4 @@
-/* 錢錢長大了 v5.3.0 — local-only PWA, no analytics or network APIs. */
+/* 錢錢長大了 v5.3.1 — local-only PWA, no analytics or network APIs. */
 (function(){
  'use strict';
  const E=globalThis.PiggyEngine, DB=globalThis.PiggyDB, B=globalThis.PiggyBackup;
@@ -212,7 +212,7 @@
  function bindStylePicker(fn){$$('[data-style]').forEach(b=>b.onclick=()=>{$$('[data-style]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fn(b.dataset.style);});}
  function renderParent(p){
    const tabs=[['bank','基本與利息'],['tasks','任務管理'],['storage','備份與搬家']];
-   $('#page').innerHTML=`<div class="narrow-page">${heading('家長的小幫手','一起約定規則，讓孩子安心練習。這裡不設密碼。')}${switcher()}<div class="segmented" role="tablist" aria-label="家長設定分頁">${tabs.map(([id,name])=>`<button role="tab" data-parent-tab="${id}" aria-selected="${parentTab===id}">${name}</button>`).join('')}</div><div id="parentContent"></div><section id="coffeeSupport" class="coffee-card" aria-label="自願咖啡贊助"></section><div class="ui-build">錢錢長大了 · v5.3.0 · 全離線帳本</div></div>`;
+   $('#page').innerHTML=`<div class="narrow-page">${heading('家長的小幫手','一起約定規則，讓孩子安心練習。這裡不設密碼。')}${switcher()}<div class="segmented" role="tablist" aria-label="家長設定分頁">${tabs.map(([id,name])=>`<button role="tab" data-parent-tab="${id}" aria-selected="${parentTab===id}">${name}</button>`).join('')}</div><div id="parentContent"></div><section id="coffeeSupport" class="coffee-card" aria-label="自願咖啡贊助"></section><div class="ui-build">錢錢長大了 · v5.3.1 · 全離線帳本</div></div>`;
    window.PiggyCoffeeUI?.mount();bindSwitcher();$$('[data-parent-tab]').forEach(b=>b.onclick=()=>{if(pageDirty&&!confirm('設定還沒儲存，要放棄這次變更嗎？'))return;pageDirty=false;parentTab=b.dataset.parentTab;render();});
    if(parentTab==='bank')renderBankSettings(p);else if(parentTab==='tasks')renderTaskSettings(p);else renderStorage();
  }
@@ -359,7 +359,7 @@
   $('#parentContent').innerHTML=`<section class="card settings-section"><h3>帳本在這台裝置裡</h3><p>帳目、照片、任務及音效都能離線使用，不需要帳號。刪除 App、清除資料或遺失裝置仍可能遺失帳本，請另外保存完整備份。</p><div class="notice success">程式、圖片與音效已包含在安裝包內。</div></section>
   <section class="card settings-section"><h3>備份與搬家</h3><p>單一備份包含全部存錢筒、帳目、照片、任務與聲音設定。備份沒有加密，請只交給信任的人。</p><div class="btn-row"><button id="exportBackup" class="btn outline">匯出完整備份</button><button id="importBackup" class="btn outline">匯入備份</button></div><input id="backupFile" type="file" hidden><p class="form-note">支援舊版 .piggy.json、.piggy.txt 與符合格式的無副檔名備份。還原會取代本 App 的帳本，不會合併或再發獎勵。</p></section>
   <section class="card settings-section"><h3>從原網站搬過來</h3><p>原網站資料不會自動出現在 App。請先在原網站的「家長 → 備份與安裝」匯出完整備份，保存到裝置，再在這裡匯入。核對餘額、照片及任務之前，請保留原網站與備份。</p></section>
-  <section class="card settings-section"><h3>隱私與版本</h3><p>不收集帳目或照片，不含廣告、追蹤或分析。選取的照片僅用於帳目及貼紙；匯出時由你決定保存位置或分享對象。系統裝置備份仍依你自己的裝置設定運作。</p><p>版本 5.3.0</p><p><a href="privacy.html">隱私政策</a> · <a href="support.html">聯絡與支援</a></p><p class="form-note">這是家庭教學帳本，不連接銀行、不轉移帳本中的真實存款；利息由家長約定。自願咖啡贊助另由 App Store／Google Play 處理。</p></section>`;
+  <section class="card settings-section"><h3>隱私與版本</h3><p>不收集帳目或照片，不含廣告、追蹤或分析。選取的照片僅用於帳目及貼紙；匯出時由你決定保存位置或分享對象。系統裝置備份仍依你自己的裝置設定運作。</p><p>版本 5.3.1</p><p><a href="privacy.html">隱私政策</a> · <a href="support.html">聯絡與支援</a></p><p class="form-note">這是家庭教學帳本，不連接銀行、不轉移帳本中的真實存款；利息由家長約定。自願咖啡贊助另由 App Store／Google Play 處理。</p></section>`;
   on('exportBackup',exportBackup);on('importBackup',()=>$('#backupFile').click());
   $('#backupFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)importBackup(f).catch(errorMessage);});
  }
@@ -373,7 +373,7 @@
    const snap=await DB.snapshot();if(!snap.state)throw Error('找不到本機帳本，沒有產生空白備份。');
    const media={};let total=0;for(const [id,b] of Object.entries(snap.media)){if(!(b instanceof Blob))throw Error('有一張照片無法讀取，請保留原資料。');total+=b.size;if(total>150*1024*1024)throw Error('照片量較大，請先在桌面瀏覽器備份，避免手機記憶體不足。');media[id]=await dataURL(b);}
    const exportedAt=new Date().toISOString(),backupData={...snap.state,lastBackupAt:exportedAt};
-   const pkg={format:'piggy-backup',version:3,appVersion:'5.3.0',exportedAt,data:backupData,media};pkg.checksum=await digest({data:pkg.data,media});
+   const pkg={format:'piggy-backup',version:3,appVersion:'5.3.1',exportedAt,data:backupData,media};pkg.checksum=await digest({data:pkg.data,media});
 
    const text=JSON.stringify(pkg),names=B.filenames();
    if(native){
