@@ -2,7 +2,7 @@
 
 給孩子用的存錢筒 App：記錄存錢、願望與任務，看著小豬慢慢長大。資料只存在手機裡，可以自己匯出備份。
 
-- 版本：5.3.2（build 4）
+- 版本：5.3.3（build 5）
 - 技術：網頁程式（`web/`）用 Capacitor 8 包成 Android 與 iPhone App
 - App 代號：`com.hankhuang.piggygrowth`
 

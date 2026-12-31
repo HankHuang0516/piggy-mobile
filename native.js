@@ -18,6 +18,8 @@ window.PiggyNative={
 };
 if(native){
  App.addListener('backButton',()=>window.dispatchEvent(new Event('piggy-back')));
+ // 首頁再按返回：收到背景，不關掉也不清資料。
+ window.addEventListener('piggy-exit',()=>App.minimizeApp().catch(console.error));
  App.addListener('appStateChange',({isActive})=>{window.dispatchEvent(new Event(isActive?'piggy-foreground':'piggy-background'));});
 }
 
